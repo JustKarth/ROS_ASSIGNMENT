@@ -38,11 +38,16 @@ export default function App() {
   const [status, setStatus] = useState('disconnected');
   // How many times the button has been clicked.
   const [clickCount, setClickCount] = useState(0);
+  // temperature
+  const [temperature, setTemperature] = useState(0);
+  // Most recent action published to ROS, shown in the UI.
+  const [lastMessage, setLastMessage] = useState('No action sent yet');
 
   // We keep the ROS connection and the Topic object in refs so they survive
   // re-renders without being re-created.
   const rosRef = useRef(null);
   const topicRef = useRef(null);
+  const temperatureTopicRef = useRef(null);
 
   useEffect(() => {
     // 1. Create the connection to rosbridge.
@@ -62,18 +67,29 @@ export default function App() {
       messageType: 'std_msgs/String',
     });
 
+    temperatureTopicRef.current = new ROSLIB.Topic({
+      ros,
+      name: '/sensor/temperature',
+      messageType: 'std_msgs/Float32',
+    });
+
+    temperatureTopicRef.current.subscribe((message) => {
+      setTemperature(message.data);
+    });
+
     // Clean up the connection when the component unmounts.
     return () => ros.close();
   }, []);
 
-  // Called when the user clicks the button.
-  const handleClick = () => {
+  // Publish a specific action label to ROS 2 and bump the counter.
+  const publishAction = (actionLabel) => {
     const nextCount = clickCount + 1;
     setClickCount(nextCount);
+    setLastMessage(actionLabel);
 
     // Build a std_msgs/String message. The single field is `data`.
     const message = new ROSLIB.Message({
-      data: `Button clicked from React GUI. Count = ${nextCount}`,
+      data: `${actionLabel}. Count = ${nextCount}`,
     });
 
     // Publish it to /button_press. rosbridge forwards it into ROS 2.
@@ -120,10 +136,16 @@ export default function App() {
           ? '#d9480f'
           : '#868e96',
     },
+    buttonRow: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      gap: '0.75rem',
+      justifyContent: 'center',
+    },
     button: {
-      fontSize: '1rem',
+      fontSize: '0.95rem',
       fontWeight: 600,
-      padding: '0.9rem 1.5rem',
+      padding: '0.85rem 1.1rem',
       border: 'none',
       borderRadius: '8px',
       backgroundColor: status === 'connected' ? '#1971c2' : '#adb5bd',
@@ -132,6 +154,12 @@ export default function App() {
       transition: 'background-color 0.2s',
     },
     count: { marginTop: '1.25rem', fontSize: '0.95rem', color: '#495057' },
+    lastMessage: {
+      marginTop: '0.75rem',
+      fontSize: '0.9rem',
+      color: '#495057',
+      fontWeight: 500,
+    },
     hint: { marginTop: '1.5rem', fontSize: '0.8rem', color: '#868e96' },
   };
 
@@ -150,18 +178,40 @@ export default function App() {
 
         <div style={styles.status}>{statusText}</div>
 
-        <div>
+        <div style={styles.buttonRow}>
           <button
             style={styles.button}
-            onClick={handleClick}
+            onClick={() => publishAction('Button clicked from React GUI')}
             disabled={status !== 'connected'}
           >
             Send Message to ROS
           </button>
+          <button
+            style={styles.button}
+            onClick={() => publishAction('Start Recording')}
+            disabled={status !== 'connected'}
+          >
+            Start Recording
+          </button>
+          <button
+            style={styles.button}
+            onClick={() => publishAction('Stop Recording')}
+            disabled={status !== 'connected'}
+          >
+            Stop Recording
+          </button>
+          <button
+            style={styles.button}
+            onClick={() => publishAction('Reset')}
+            disabled={status !== 'connected'}
+          >
+            Reset
+          </button>
         </div>
 
         <div style={styles.count}>Messages sent: {clickCount}</div>
-
+        <div style={styles.lastMessage}>Last action: {lastMessage}</div>
+        <div style={styles.lastMessage}>Temperature: {temperature.toFixed(2)} °C</div>
         <div style={styles.hint}>
           Publishing <code>std_msgs/String</code> to <code>/button_press</code>
           <br />

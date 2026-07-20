@@ -29,7 +29,6 @@ Convention for second-year students:
 # Message type: std_msgs/String
 TOPIC_BUTTON_PRESS = '/button_press'
 
-
 # ---------------------------------------------------------------------------
 # Add YOUR topics below. Example (uncomment and adapt):
 #
@@ -41,3 +40,7 @@ TOPIC_BUTTON_PRESS = '/button_press'
 #   1. document it in ros2_ws/src/TOPICS.md
 #   2. use the SAME string in the React GUI (web_gui/src/App.jsx)
 # ---------------------------------------------------------------------------
+
+# Fake temperature sensor.
+# Message type: std_msgs/Float32
+TOPIC_SENSOR_TEMPERATURE = '/sensor/temperature'

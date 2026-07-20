@@ -24,6 +24,7 @@ React GUI  <--roslibjs/WebSocket-->  rosbridge_server (:9090)  <-->  ROS 2 topic
 |-------|--------------|--------------|---------------|-------|
 | `/button_press` | `std_msgs/String` | React GUI (`web_gui/src/App.jsx`) | `button_listener` (`button_listener_pkg`) | Sent on every button click. |
 | `/robot_status` | `std_msgs/String` | `example_publisher` (`student_nodes_pkg`) | React GUI (optional) | Demo: a node publishing up to the GUI once per second. |
+| `/sensor/temperature` | `std_msgs/Float32` | `temperature_publisher` (`student_nodes_pkg`) | React GUI, temperature_recorder | Fake temperature published every second. |
 
 ## Adding a new topic — checklist
 
